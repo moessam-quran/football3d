@@ -2355,12 +2355,12 @@ function updateCamera3D(dt){
   const cx = lerp(fx, bx, 0.45);
   const cz = lerp(fz, bz, 0.45);
 
-  let height = 30;
-  if(m.phase === 'goal') height = 26;
+  let height = 15.5;
+  if(m.phase === 'goal') height = 13;
   // keep the camera behind the ball so it always looks forward into the pitch
-  const camZ = Math.min(Math.max(bz + 26, d.H/2 + 6), d.H/2 + 36);
-  const targetPos = new THREE.Vector3(bx*0.5, height, camZ);
-  const targetLook = new THREE.Vector3(bx*0.6, 1.0, bz - 8);
+  const camZ = Math.min(Math.max(bz + 13, d.H/2 - 6), d.H/2 + 18);
+  const targetPos = new THREE.Vector3(bx*0.45, height, camZ);
+  const targetLook = new THREE.Vector3(bx*0.55, 1.2, bz - 11);
   camPos.lerp(targetPos, 1 - Math.exp(-3.4*dt));
   camLook.lerp(targetLook, 1 - Math.exp(-5*dt));
   camera.position.copy(camPos);
@@ -2379,7 +2379,7 @@ function resizeCanvas(){
   cv.style.width = view.w + 'px';
   cv.style.height = view.h + 'px';
   camera.aspect = view.w / Math.max(1, view.h);
-  camera.fov = view.w / view.h > 1.6 ? 38 : 48;
+  camera.fov = view.w / view.h > 1.6 ? 33 : 44;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resizeCanvas);
