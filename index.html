@@ -2416,7 +2416,8 @@ function updateCamera3D(dt){
   const camZ = Math.min(Math.max(bz + 13, d.H/2 - 6), d.H/2 + 18);
   const targetPos = new THREE.Vector3(bx*0.45, height, camZ);
   const targetLook = new THREE.Vector3(bx*0.55, 1.2, bz - 8.5);
-  camPos.lerp(targetPos, 1 - Math.exp(-3.4*dt));
+  const camRate = (m.phase === 'goal') ? 7.5 : 3.4;
+  camPos.lerp(targetPos, 1 - Math.exp(-camRate*dt));
   camLook.lerp(targetLook, 1 - Math.exp(-5*dt));
   camera.position.copy(camPos);
   camera.up.set(0,1,0);
