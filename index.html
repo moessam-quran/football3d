@@ -2325,18 +2325,21 @@ function animateModel(model, p){
 /* ------------------------------ camera ------------------------------ */
 function updateCamera3D(dt){
   const m = G.match, d = m.dims, b = m.ball;
-  const bx = b.x - d.W/2;
-  const bz = b.y - d.H/2;
+  const dir = m.teams[m.userTeam].dir;          // attacking direction (+1 right)
+  const focus = (m.active && m.active.team === m.userTeam) ? m.active : b;
+  const fx = focus.x - d.W/2, fz = focus.y - d.H/2;
+  const bx = b.x - d.W/2, bz = b.y - d.H/2;
+  const cx = lerp(fx, bx, 0.45);
+  const cz = lerp(fz, bz, 0.45);
 
-  let height = 17, back = d.H/2 + 15, lookAhead = 0.5;
-  if(m.phase === 'goal'){ height = 11; back = d.H/2 + 7; lookAhead = 0.85; }
-  if(b.z > 1.5){ height += 1.5; }
+  let back = 12.5, height = 7.2, shoulder = 5.0, ahead = 8;
+  if(m.phase === 'goal'){ back = 7; height = 4.5; shoulder = 3.5; ahead = 5; }
+  if(b.z > 2) height += 1.2;
 
-  const targetPos = new THREE.Vector3(bx*0.62, height, back);
-  const targetLook = new THREE.Vector3(bx, 1.0, bz*lookAhead);
-  const k = 1 - Math.exp(-3.2*dt);
-  camPos.lerp(targetPos, k);
-  camLook.lerp(targetLook, 1 - Math.exp(-4.5*dt));
+  const targetPos = new THREE.Vector3(cx - dir*back, height, cz + shoulder);
+  const targetLook = new THREE.Vector3(cx + dir*ahead, 1.15, cz*0.92);
+  camPos.lerp(targetPos, 1 - Math.exp(-3.4*dt));
+  camLook.lerp(targetLook, 1 - Math.exp(-5*dt));
   camera.position.copy(camPos);
   camera.lookAt(camLook);
 }
@@ -2351,7 +2354,7 @@ function resizeCanvas(){
   cv.style.width = view.w + 'px';
   cv.style.height = view.h + 'px';
   camera.aspect = view.w / Math.max(1, view.h);
-  camera.fov = view.w / view.h > 1.6 ? 34 : 44;
+  camera.fov = view.w / view.h > 1.6 ? 46 : 56;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resizeCanvas);
