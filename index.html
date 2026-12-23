@@ -2250,7 +2250,7 @@ function buildWorld(d, m){
   const crowd = crowdTexture();
   const standMat = new THREE.MeshStandardMaterial({ map:crowd, roughness:0.95, color:srgb('#aab5ae') });
   const roofMat = new THREE.MeshStandardMaterial({ color:srgb('#101c16'), roughness:0.9 });
-  const TIERS = 5, TIER_H = 1.5, TIER_D = 3.2;
+  const TIERS = 4, TIER_H = 1.5, TIER_D = 3.2;
   function buildStand(x, z, len, ry){
     const gStand = new THREE.Group();
     for(let t=0;t<TIERS;t++){
@@ -2410,12 +2410,12 @@ function updateCamera3D(dt){
   const cx = lerp(fx, bx, 0.45);
   const cz = lerp(fz, bz, 0.45);
 
-  let height = 15.5;
-  if(m.phase === 'goal') height = 13;
+  let height = 16.2;
+  if(m.phase === 'goal') height = 13.8;
   // keep the camera behind the ball so it always looks forward into the pitch
   const camZ = Math.min(Math.max(bz + 13, d.H/2 - 6), d.H/2 + 18);
   const targetPos = new THREE.Vector3(bx*0.45, height, camZ);
-  const targetLook = new THREE.Vector3(bx*0.55, 1.2, bz - 11);
+  const targetLook = new THREE.Vector3(bx*0.55, 1.2, bz - 8.5);
   camPos.lerp(targetPos, 1 - Math.exp(-3.4*dt));
   camLook.lerp(targetLook, 1 - Math.exp(-5*dt));
   camera.position.copy(camPos);
@@ -2904,6 +2904,7 @@ function handleUserActions(dt){
 
 /* ---------------------------- MAIN LOOP ---------------------------- */
 let lastFrame = performance.now();
+let lastFormation = '';
 function frame(now){
   const dt = Math.min(0.05, (now - lastFrame)/1000);
   lastFrame = now;
@@ -2923,6 +2924,8 @@ function frame(now){
   } else if(G.match){
     updateHud(false);
   }
+  const fm = (G.match && G.match.formation) || '';
+  if(fm !== lastFormation){ lastFormation = fm; drawFormationBox(); }
   render();
   requestAnimationFrame(frame);
 }
@@ -2936,13 +2939,13 @@ function boot(){
   renderQuick();
   setOverlay('scMain');
   G.paused = true;
+  drawFormationBox();
   requestAnimationFrame(frame);
 }
 window.addEventListener('load', boot);
 document.addEventListener('pointerdown', ()=>{ Snd.init(); Snd.resume(); }, { passive:true });
 </script>
 
-try{ if(typeof drawFormationBox==='function') drawFormationBox(); }catch(e){}
 <script>
 "use strict";
 /* =========================================================================
