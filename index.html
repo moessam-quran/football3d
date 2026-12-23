@@ -20,6 +20,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 
 /* ---------------- HUD ---------------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#mini3d{position:absolute;left:14px;bottom:calc(12px + env(safe-area-inset-bottom));width:126px;height:82px;
+  border-radius:9px;border:1px solid rgba(255,255,255,.22);box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;background:#0d4429}
+#formBox{position:absolute;right:calc(16px + env(safe-area-inset-right));top:calc(92px + env(safe-area-inset-top));
+  display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;opacity:.9}
+#formBox canvas{width:60px;height:88px;background:rgba(10,32,20,.72);border:1px solid rgba(255,255,255,.25);border-radius:6px}
+#formTitle{font:700 11px/1 system-ui,sans-serif;color:#d9ffe9;letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#pname{position:absolute;transform:translateX(-50%);display:none;pointer-events:none;white-space:nowrap;
+  font:700 11px/1.2 system-ui,sans-serif;color:#eafff2;background:rgba(6,26,16,.62);padding:2px 7px;border-radius:8px;
+  border:1px solid rgba(77,255,160,.45);text-shadow:0 1px 2px rgba(0,0,0,.8)}
+@media (max-width:760px){#mini3d{width:96px;height:62px}#formBox canvas{width:40px;height:59px}}
 #topbar{position:absolute;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:2px}
 #sb{display:flex;align-items:center;gap:8px;background:rgba(6,18,12,.82);border:1px solid var(--line);
@@ -193,7 +203,17 @@ body.touchmode #stambar{bottom:calc(4px + env(safe-area-inset-bottom));width:120
   .clubs{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
   .prow{padding:6px 9px;margin:4px 0;font-size:11.5px}
   .foot{margin-top:8px;padding-top:8px;font-size:9.5px}
-  #topbar{top:calc(2px + env(safe-area-inset-top))}
+  #mini3d{position:absolute;left:14px;bottom:calc(12px + env(safe-area-inset-bottom));width:126px;height:82px;
+  border-radius:9px;border:1px solid rgba(255,255,255,.22);box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;background:#0d4429}
+#formBox{position:absolute;right:calc(16px + env(safe-area-inset-right));top:calc(92px + env(safe-area-inset-top));
+  display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;opacity:.9}
+#formBox canvas{width:60px;height:88px;background:rgba(10,32,20,.72);border:1px solid rgba(255,255,255,.25);border-radius:6px}
+#formTitle{font:700 11px/1 system-ui,sans-serif;color:#d9ffe9;letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#pname{position:absolute;transform:translateX(-50%);display:none;pointer-events:none;white-space:nowrap;
+  font:700 11px/1.2 system-ui,sans-serif;color:#eafff2;background:rgba(6,26,16,.62);padding:2px 7px;border-radius:8px;
+  border:1px solid rgba(77,255,160,.45);text-shadow:0 1px 2px rgba(0,0,0,.8)}
+@media (max-width:760px){#mini3d{width:96px;height:62px}#formBox canvas{width:40px;height:59px}}
+#topbar{top:calc(2px + env(safe-area-inset-top))}
   #sb{padding:2px 9px;gap:6px;border-radius:9px}
   #score{font-size:15px}
   .tname{font-size:10.5px;min-width:26px}
@@ -245,6 +265,9 @@ body.touchmode #stambar{bottom:calc(4px + env(safe-area-inset-bottom));width:120
   <div id="powerbar"><div id="powerfill"></div></div>
   <div id="comm"><span id="commTxt"></span></div>
   <div id="passbar"></div>
+  <canvas id="mini3d" width="220" height="140"></canvas>
+  <div id="formBox"><canvas id="fbCv" width="80" height="118"></canvas><div id="formTitle">4-3-3</div></div>
+  <div id="pname"></div>
   <div id="banner"></div>
   <div id="hint"></div>
   <div id="toast"></div>
@@ -253,11 +276,11 @@ body.touchmode #stambar{bottom:calc(4px + env(safe-area-inset-bottom));width:120
 <div id="touch">
   <div id="stick"><div id="stickknob"></div></div>
   <div id="pad">
-    <button class="tbtn" id="bSkill" data-act="skill">SKILL</button>
-    <button class="tbtn" id="bPass" data-act="pass">PASS</button>
-    <button class="tbtn" id="bShoot" data-act="shoot">SHOOT</button>
-    <button class="tbtn" id="bTackle" data-act="tackle">TACKLE</button>
-    <button class="tbtn" id="bSprint" data-act="sprint">RUN</button>
+    <button class="tbtn" id="bSkill" data-act="skill">مهارة</button>
+    <button class="tbtn" id="bPass" data-act="pass">تمرير</button>
+    <button class="tbtn" id="bShoot" data-act="shoot">تسديد</button>
+    <button class="tbtn" id="bTackle" data-act="tackle">عرقلة</button>
+    <button class="tbtn" id="bSprint" data-act="sprint">ركض</button>
   </div>
 </div>
 
@@ -2112,8 +2135,8 @@ function makePlayerModel(club, p){
   const body = new THREE.Group();
   g.add(body);
 
-  const kit = mat(club.c1, 0.85);
-  const kit2 = mat(club.c2, 0.8);
+  const kit = mat(p.isGK ? '#d9f53a' : club.c1, 0.85);
+  const kit2 = mat(p.isGK ? '#1b1b1f' : club.c2, 0.8);
   const skinM = mat(p.skin || '#e0b48c', 0.95);
   const hairM = mat(p.hair || '#241a12', 1);
   const bootM = mat('#141414', 0.7);
@@ -2332,12 +2355,12 @@ function updateCamera3D(dt){
   const cx = lerp(fx, bx, 0.45);
   const cz = lerp(fz, bz, 0.45);
 
-  let back = 12.5, height = 7.2, shoulder = 5.0, ahead = 8;
-  if(m.phase === 'goal'){ back = 7; height = 4.5; shoulder = 3.5; ahead = 5; }
+  let height = 32, back = d.H/2 + 7, lookZ = 16, lateral = 0.5;
+  if(m.phase === 'goal'){ height = 24; back = d.H/2 + 12; lookZ = 20; }
   if(b.z > 2) height += 1.2;
 
-  const targetPos = new THREE.Vector3(cx - dir*back, height, cz + shoulder);
-  const targetLook = new THREE.Vector3(cx + dir*ahead, 1.15, cz*0.92);
+  const targetPos = new THREE.Vector3(bx*lateral, height, back);
+  const targetLook = new THREE.Vector3(bx, 1.0, bz*0.4 + lookZ);
   camPos.lerp(targetPos, 1 - Math.exp(-3.4*dt));
   camLook.lerp(targetLook, 1 - Math.exp(-5*dt));
   camera.position.copy(camPos);
@@ -2354,7 +2377,7 @@ function resizeCanvas(){
   cv.style.width = view.w + 'px';
   cv.style.height = view.h + 'px';
   camera.aspect = view.w / Math.max(1, view.h);
-  camera.fov = view.w / view.h > 1.6 ? 46 : 56;
+  camera.fov = view.w / view.h > 1.6 ? 38 : 48;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resizeCanvas);
@@ -2382,6 +2405,73 @@ function render(){
 
   updateCamera3D(1/60);
   renderer.render(scene, camera);
+  drawMini3D(m);
+  updateNameLabel3D(m);
+}
+
+/* ---------------- minimap + player name tag ---------------- */
+let miniCv = null, miniCtx = null;
+function drawMini3D(m){
+  if(!miniCv){ miniCv = document.getElementById('mini3d'); if(miniCv) miniCtx = miniCv.getContext('2d'); }
+  if(!miniCtx) return;
+  const W = miniCv.width, Hh = miniCv.height, d = m.dims;
+  // landscape minimap: pitch length (y) across the width, pitch width (x) down the height
+  const pad = 6;
+  const iw = W - pad*2, ih = Hh - pad*2;
+  const mx = v => pad + (v/d.H)*iw;
+  const my = v => pad + (v/d.W)*ih;
+  miniCtx.clearRect(0,0,W,Hh);
+  miniCtx.fillStyle = '#0d4429';
+  miniCtx.fillRect(0,0,W,Hh);
+  miniCtx.strokeStyle = 'rgba(255,255,255,0.55)';
+  miniCtx.lineWidth = 1.2;
+  miniCtx.strokeRect(pad, pad, iw, ih);
+  miniCtx.beginPath(); miniCtx.moveTo(W/2, pad); miniCtx.lineTo(W/2, Hh-pad); miniCtx.stroke();
+  miniCtx.beginPath(); miniCtx.arc(W/2, Hh/2, ih*0.17, 0, Math.PI*2); miniCtx.stroke();
+  miniCtx.strokeRect(pad, Hh/2-ih*0.30, iw*0.075, ih*0.60);
+  miniCtx.strokeRect(W-pad-iw*0.075, Hh/2-ih*0.30, iw*0.075, ih*0.60);
+  m.players.forEach(p=>{
+    if(p.offPitch) return;
+    miniCtx.fillStyle = p.isGK ? '#ffe14d' : (p.team === m.userTeam ? '#4dffa0' : '#ff6a6a');
+    miniCtx.beginPath(); miniCtx.arc(mx(p.y), my(p.x), 2.4, 0, Math.PI*2); miniCtx.fill();
+  });
+  const b = m.ball;
+  miniCtx.fillStyle = '#fff';
+  miniCtx.beginPath(); miniCtx.arc(mx(b.y), my(b.x), 2.8, 0, Math.PI*2); miniCtx.fill();
+}
+
+const _pv = new THREE.Vector3();
+function updateNameLabel3D(m){
+  const el = document.getElementById('pname');
+  if(!el) return;
+  const p = m.active;
+  if(!p || m.phase === 'menu' || m.phase === 'goal' && false){ el.style.display='none'; return; }
+  _pv.set(p.x - m.dims.W/2, 0.02, p.y - m.dims.H/2).project(camera);
+  if(_pv.z > 1){ el.style.display='none'; return; }
+  el.style.display = 'block';
+  el.style.left = ((_pv.x*0.5+0.5)*window.innerWidth) + 'px';
+  el.style.top = ((-_pv.y*0.5+0.5)*window.innerHeight + 14) + 'px';
+  el.textContent = (p.name || '').trim().split(' ').pop();
+}
+
+function drawFormationBox(){
+  const c = document.getElementById('fbCv');
+  if(!c) return;
+  const x = c.getContext('2d'), W = c.width, Hh = c.height;
+  x.clearRect(0,0,W,Hh);
+  x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1;
+  x.strokeRect(2.5,2.5,W-5,Hh-5);
+  x.beginPath(); x.moveTo(2.5,Hh/2); x.lineTo(W-2.5,Hh/2); x.stroke();
+  x.beginPath(); x.arc(W/2,Hh/2,9,0,Math.PI*2); x.stroke();
+  const rows = [[0.92,[0.5]],[0.70,[0.16,0.5,0.84]],[0.44,[0.16,0.5,0.84]],[0.16,[0.14,0.38,0.62,0.86]]];
+  x.fillStyle = '#5cffab';
+  rows.forEach(([ry,xs])=>{
+    xs.forEach(rx=>{
+      x.beginPath(); x.arc(W*rx, Hh*ry, 3.8, 0, Math.PI*2); x.fill();
+    });
+  });
+  const t = document.getElementById('formTitle');
+  if(t && G.match && G.match.formation) t.textContent = G.match.formation;
 }
 </script>
 <script>
@@ -2793,6 +2883,8 @@ function boot(){
 window.addEventListener('load', boot);
 document.addEventListener('pointerdown', ()=>{ Snd.init(); Snd.resume(); }, { passive:true });
 </script>
+
+try{ if(typeof drawFormationBox==='function') drawFormationBox(); }catch(e){}
 <script>
 "use strict";
 /* =========================================================================
