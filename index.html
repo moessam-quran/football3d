@@ -2356,7 +2356,7 @@ function updateCamera3D(dt){
   const cz = lerp(fz, bz, 0.45);
 
   let height = 32, back = d.H/2 + 7, lookZ = 16, lateral = 0.5;
-  if(m.phase === 'goal'){ height = 24; back = d.H/2 + 12; lookZ = 20; }
+  if(m.phase === 'goal'){ height = 26; back = d.H/2 + 10; lookZ = 14; }
   if(b.z > 2) height += 1.2;
 
   const targetPos = new THREE.Vector3(bx*lateral, height, back);
@@ -2364,7 +2364,9 @@ function updateCamera3D(dt){
   camPos.lerp(targetPos, 1 - Math.exp(-3.4*dt));
   camLook.lerp(targetLook, 1 - Math.exp(-5*dt));
   camera.position.copy(camPos);
+  camera.up.set(0,1,0);
   camera.lookAt(camLook);
+  camera.rotation.z = 0;
 }
 
 /* ------------------------------ resize / render ------------------------------ */
